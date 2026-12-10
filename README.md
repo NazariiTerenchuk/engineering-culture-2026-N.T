@@ -11,6 +11,16 @@
 - **Локально:** Python 3.12 або новіший та `make` (у середовищі Linux/macOS або WSL/Git Bash на Windows).
 - **Без локального встановлення:** GitHub Codespaces — у репозиторії є готова конфігурація `.devcontainer/`, яка автоматично піднімає VS Code з Python, `make` та залежностями.
 
+## Запуск з релізу
+
+Запуск готового контейнерного образу з GitHub Container Registry однією командою:
+
+```bash
+docker run --rm -p 8000:8000 ghcr.io/nazariiterenchuk/engineering-culture-2026-n.t:v0.1.0
+```
+
+Після запуску сервіс доступний на `http://127.0.0.1:8000/health`.
+
 ## Запуск
 
 ### У браузері (GitHub Codespaces)
