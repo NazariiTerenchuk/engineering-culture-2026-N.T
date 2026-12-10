@@ -16,7 +16,7 @@
 Запуск готового контейнерного образу з GitHub Container Registry однією командою:
 
 ```bash
-docker run --rm -p 8000:8000 ghcr.io/nazariiterenchuk/engineering-culture-2026-n.t:v0.1.0
+docker run --rm -p 8000:8000 -e APP_ENV=production ghcr.io/nazariiterenchuk/engineering-culture-2026-n.t:v0.1.1
 ```
 
 Після запуску сервіс доступний на `http://127.0.0.1:8000/health`.
