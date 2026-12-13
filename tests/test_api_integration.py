@@ -35,3 +35,27 @@ def test_list_items_combines_status_filter_and_descending_sort():
     assert response.status_code == 200
     titles = [item["title"] for item in response.json()]
     assert titles == ["Друга знахідка", "Перша знахідка"]
+
+
+def test_create_item_rejects_description_over_limit():
+    storage.clear()
+
+    response = client.post(
+        "/items",
+        json={"title": "Загублений рюкзак", "description": "x" * 2001},
+    )
+
+    assert response.status_code == 422
+
+
+def test_patch_item_rejects_description_over_limit():
+    storage.clear()
+    created = client.post("/items", json={"title": "Ключі"})
+    item_id = created.json()["id"]
+
+    response = client.patch(
+        f"/items/{item_id}",
+        json={"description": "x" * 2001},
+    )
+
+    assert response.status_code == 422
