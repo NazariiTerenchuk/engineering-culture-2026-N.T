@@ -23,25 +23,23 @@ make run
 ## Як перевірити, що сервіс живий
 
 ```bash
-curl -fsS http://127.0.0.1:8000/health
+python3 tools/healthcheck.py http://127.0.0.1:8000
+curl -fsS http://127.0.0.1:8000/metrics
 ```
 
-Очікуваний вивід (`HTTP 200`):
-
-```json
-{"status":"ok","version":"0.1.1"}
-```
+Очікуваний вивід `healthcheck.py` — код виходу `0`. Ендпойнт `/metrics` повертає `requests_total`, `errors_total`, розбивку `status_codes` і `duration_ms_p95`.
 
 ## Де логи
 
-При запуску в Docker логи пишуться в `stdout`/`stderr` контейнера без буферизації (`PYTHONUNBUFFERED=1`):
+При локальному запуску з перенаправленням виводу структуровані JSON-логи пишуться у файл (наприклад, `make run > service.log 2>&1`), у Docker — в `stdout`/`stderr` контейнера без буферизації (`PYTHONUNBUFFERED=1`):
 
 ```bash
-docker ps --filter ancestor=ghcr.io/nazariiterenchuk/engineering-culture-2026-n.t:v0.1.1
+grep '"level": "error"' service.log | head -20
+grep '"status": 404' service.log | head -5
 docker logs -f <container_id>
 ```
 
-При локальному запуску через `make run` логи виводяться безпосередньо в термінал процесу `uvicorn`.
+Кожен запис має поля `ts` (UTC), `level`, `event`, `request_id`, `method`, `path`, `status`, `duration_ms`. Власний access-лог uvicorn вимкнений (`access_log=False`), тому дублювання форматів немає.
 
 ## Як відкотити реліз
 
