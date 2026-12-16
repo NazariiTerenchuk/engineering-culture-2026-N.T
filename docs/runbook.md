@@ -52,3 +52,26 @@ docker run --rm -p 8000:8000 ghcr.io/nazariiterenchuk/engineering-culture-2026-n
 ```
 
 Після запуску перевірити відновлення через `curl -fsS http://127.0.0.1:8000/health` (має повернути `"version":"0.1.0"`).
+
+## Якщо сервіс почав віддавати 500
+
+1. Перевірити стан сервісу та кількість серверних помилок:
+
+```bash
+python3 tools/healthcheck.py http://127.0.0.1:8000
+curl -fsS http://127.0.0.1:8000/metrics
+```
+
+2. Знайти першу та останні помилки `500` у структурованих логах (`incident.log` або `docker logs`):
+
+```bash
+grep '"status": 500' incident.log | head -n 5
+grep -c '"status": 500' incident.log
+```
+
+3. Якщо помилка повторюється після нещодавньої зміни — негайно відкотити проблемний коміт або повернути попередній образ за [docs/rollback.md](rollback.md):
+
+```bash
+git log --oneline -5 main
+git revert <хеш_проблемного_коміту>
+```
