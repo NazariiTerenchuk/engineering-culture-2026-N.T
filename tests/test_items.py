@@ -47,3 +47,38 @@ def test_patch_missing_item_returns_404():
 
     response = client.patch("/items/999", json={"status": "in_progress"})
     assert response.status_code == 404
+
+
+def test_search_items_matches_case_insensitively():
+    storage.clear()
+    client.post("/items", json={"title": "Загублені КЛЮЧІ від шафки"})
+    client.post("/items", json={"title": "Чорна парасолька"})
+
+    response = client.get("/items", params={"q": "ключі"})
+
+    assert response.status_code == 200
+    titles = [item["title"] for item in response.json()]
+    assert titles == ["Загублені КЛЮЧІ від шафки"]
+
+
+def test_search_items_combines_with_status_filter():
+    storage.clear()
+    client.post("/items", json={"title": "Ключі нові", "status": "new"})
+    client.post("/items", json={"title": "Ключі видані", "status": "done"})
+
+    response = client.get("/items", params={"q": "ключі", "status": "done"})
+
+    assert response.status_code == 200
+    titles = [item["title"] for item in response.json()]
+    assert titles == ["Ключі видані"]
+
+
+def test_search_items_with_empty_query_returns_all():
+    storage.clear()
+    client.post("/items", json={"title": "Перша знахідка"})
+    client.post("/items", json={"title": "Друга знахідка"})
+
+    response = client.get("/items", params={"q": "   "})
+
+    assert response.status_code == 200
+    assert len(response.json()) == 2
